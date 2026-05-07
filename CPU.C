@@ -22,9 +22,9 @@ void execute_instruction_32bit(CPU *cpu, uint32_t instr) {
         
         case 0x0: { // ADD (Tipo r) -> | p1(4b) | p2(4b) | p3(4b) | p4(4b) | p5(4b) |  12 bits en cero |
             // instr >> 28 es p1 (0000, caso 0x0)
-            uint33_t rd = (instr >> 24) & 0xF; // P2
-            uint33_t rs = (instr >> 20) & 0xF; // P3
-            uint33_t rt = (instr >> 16) & 0xF; // P4
+            uint32_t rd = (instr >> 24) & 0xF; // P2
+            uint32_t rs = (instr >> 20) & 0xF; // P3
+            uint32_t rt = (instr >> 16) & 0xF; // P4
             // p5 estaría en (instr >> 12) & 0xF y debería ser 0000
             
             cpu->regs[rd] = cpu->regs[rs] + cpu->regs[rt];
@@ -35,9 +35,9 @@ void execute_instruction_32bit(CPU *cpu, uint32_t instr) {
         }
 
         case 0x2: { // LW -> | 2h (4b) | rd (4b) | rs (4b) | 20 bits restantes (offset) |
-            uint33_t rd     = (instr >> 24) & 0xF;
-            uint33_t rs     = (instr >> 20) & 0xF;
-            uint33_t offset = instr & 0xFFFFF;
+            uint32_t rd     = (instr >> 24) & 0xF;
+            uint32_t rs     = (instr >> 20) & 0xF;
+            uint32_t offset = instr & 0xFFFFF;
             
             uint32_t address = cpu->regs[rs] + offset;
             
@@ -53,11 +53,11 @@ void execute_instruction_32bit(CPU *cpu, uint32_t instr) {
         }
 
         case 0x3: { // SW -> | 3h (4b) | rd (4b) | rs (4b) | 20 bits (offset) |
-            uint33_t rd     = (instr >> 24) & 0xF;
-            uint33_t rs     = (instr >> 20) & 0xF;
-            uint33_t offset = instr & 0xFFFFF;
+            uint32_t rd     = (instr >> 24) & 0xF;
+            uint32_t rs     = (instr >> 20) & 0xF;
+            uint32_t offset = instr & 0xFFFFF;
             
-            uint33_t address = cpu->regs[rs] + offset;
+            uint32_t address = cpu->regs[rs] + offset;
             
             if (address < DATA_MEM_SIZE - 1) {
                 // 16 bits (2 bytes) en la memoria de datos
@@ -72,9 +72,9 @@ void execute_instruction_32bit(CPU *cpu, uint32_t instr) {
         }
 
         case 0x4: { // BEQ -> | 4h (4b) | rd (4b) | rs (4b) | 20 bits (target/offset)  |
-            uint33_t rd     = (instr >> 24) & 0xF;
-            uint33_t rs     = (instr >> 20) & 0xF;
-            uint33_t target = instr & 0xFFFFF; // dirección de salto en program_memory
+            uint32_t rd     = (instr >> 24) & 0xF;
+            uint32_t rs     = (instr >> 20) & 0xF;
+            uint32_t target = instr & 0xFFFFF; // dirección de salto en program_memory
             
             if (cpu->regs[rd] == cpu->regs[rs]) {
                 cpu->pc = target; 
@@ -88,7 +88,7 @@ void execute_instruction_32bit(CPU *cpu, uint32_t instr) {
 
         case 0xE: { // J -> | 1110 (4b) | Dirección de salto (28 bits) |
             // 1110 binario = 0xE en Hexadecimal
-            uint33_t target = instr & 0xFFFFFFF; // 28 bits de dirección 
+            uint32_t target = instr & 0xFFFFFFF; // 28 bits de dirección 
             
             cpu->pc = target;
             printf("[J] Salto incondicional a PC: %d\n", cpu->pc);
@@ -97,7 +97,7 @@ void execute_instruction_32bit(CPU *cpu, uint32_t instr) {
 
         default:
             printf("[ERROR] Opcode ejecutable no válido: 0x%X\n", opcode);
-            cpu->pc++;
+            cpu->pc++; //evita el bucle infinito
             break;
     }
 }
